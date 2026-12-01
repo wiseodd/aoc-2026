@@ -1,6 +1,4 @@
-#[test]
-fn test_day1_part1() {
-  let input = "57
+const INPUT = "57
 57
 55
 57
@@ -22,5 +20,12 @@ fn test_day1_part1() {
 43
 76"
 
-  assert part1(input) == "186276"
+#[test]
+fn test_day1_part1() {
+  assert part1(INPUT) == "186276"
+}
+
+#[test]
+fn test_day1_part2() {
+  assert part2(INPUT) == "193050"
 }

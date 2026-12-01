@@ -1,13 +1,18 @@
 import "go:cmp"
-import "go:fmt"
 import "go:maps"
 import "go:slices"
 import "go:strconv"
 import "go:strings"
 
-import "utils"
-
 pub fn part1(input: string) -> string {
+  solve(input, true)
+}
+
+pub fn part2(input: string) -> string {
+  solve(input, false)
+}
+
+fn solve(input: string, desc: bool) -> string {
   let counts = input
     |> strings.TrimSpace()
     |> string.split("\n")
@@ -21,13 +26,15 @@ pub fn part1(input: string) -> string {
   // |x, y| -> cmp.Compare y, x is descending
   let sorted_ids = counts
     |> maps.Keys
-    |> slices.SortedFunc(|x, y| cmp.Compare(counts[y], counts[x]))
+    |> slices.SortedFunc(|x, y| {
+      if desc {
+        cmp.Compare(counts[y], counts[x])
+      } else {
+        cmp.Compare(counts[x], counts[y])
+      }
+    })
 
   sorted_ids[..3]
     |> Slice.fold(1, |acc, x| acc * x)
     |> strconv.Itoa
-}
-
-pub fn part2(input: string) -> string {
-  ""
 }
