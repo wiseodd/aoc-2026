@@ -1,7 +1,33 @@
+import "go:cmp"
+import "go:fmt"
+import "go:maps"
+import "go:slices"
+import "go:strconv"
+import "go:strings"
+
+import "utils"
+
 pub fn part1(input: string) -> string {
-  return ""
+  let counts = input
+    |> strings.TrimSpace()
+    |> string.split("\n")
+    |> Slice.map(|x| strconv.Atoi(x).unwrap_or(-1))
+    |> Slice.fold(Map.new<int, int>(), |acc, x| {
+      let mut acc = acc
+      acc[x] += 1
+      acc
+    })
+
+  // |x, y| -> cmp.Compare y, x is descending
+  let sorted_ids = counts
+    |> maps.Keys
+    |> slices.SortedFunc(|x, y| cmp.Compare(counts[y], counts[x]))
+
+  sorted_ids[..3]
+    |> Slice.fold(1, |acc, x| acc * x)
+    |> strconv.Itoa
 }
 
 pub fn part2(input: string) -> string {
-  return ""
+  ""
 }
