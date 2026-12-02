@@ -1,5 +1,17 @@
+import "go:bufio"
 import "go:os"
+import "go:strings"
 
 pub fn read_text(path: string) -> Result<string, error> {
   os.ReadFile(path).map(|bytes| bytes as string)
+}
+
+pub fn read_stdin() -> string {
+  let mut reader = bufio.NewReader(os.Stdin)
+  let line = match reader.ReadString('\n') {
+    Partial.Ok(s) => s,
+    Partial.Both(s, _) => s,
+    Partial.Err(_) => "",
+  }
+  strings.TrimSpace(line)
 }

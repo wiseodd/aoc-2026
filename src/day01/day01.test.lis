@@ -22,10 +22,10 @@ const INPUT = "57
 
 #[test]
 fn test_day1_part1() {
-  assert part1(INPUT) == "186276"
+  assert part1(INPUT) == 186276
 }
 
 #[test]
 fn test_day1_part2() {
-  assert part2(INPUT) == "193050"
+  assert part2(INPUT) == 193050
 }

@@ -4,15 +4,15 @@ import "go:slices"
 import "go:strconv"
 import "go:strings"
 
-pub fn part1(input: string) -> string {
+pub fn part1(input: string) -> int {
   solve(input, true)
 }
 
-pub fn part2(input: string) -> string {
+pub fn part2(input: string) -> int {
   solve(input, false)
 }
 
-fn solve(input: string, desc: bool) -> string {
+fn solve(input: string, desc: bool) -> int {
   let counts = input
     |> strings.TrimSpace
     |> string.split("\n")
@@ -35,7 +35,5 @@ fn solve(input: string, desc: bool) -> string {
       }
     })
 
-  sorted_ids[..3]
-    |> Slice.fold(1, |acc, x| acc * x)
-    |> strconv.Itoa
+  sorted_ids[..3] |> Slice.fold(1, |acc, x| acc * x)
 }

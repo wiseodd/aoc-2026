@@ -11,11 +11,11 @@ fn main() {
     return
   }
 
-  let maybe_solve: Option<fn(string) -> string> = match (day, part) {
+  let maybe_solve: Option<fn(string) -> int> = match (day, part) {
     ("1", "1") => Some(day01.part1),
     ("1", "2") => Some(day01.part2),
     ("2", "1") => Some(day02.part1),
-    // ("2", "2") => Some(day02.part2),
+    ("2", "2") => Some(day02.part2),
     _ => None,
   }
 
