@@ -1,0 +1,34 @@
+import "go:fmt"
+import "go:strconv"
+import "go:strings"
+
+pub fn part1(input: string) -> string {
+  let nums = input
+    |> strings.TrimSpace
+    |> string.runes
+    |> Slice.map(|c| match c {
+      'r' => 1,
+      'o' => 2,
+      'y' => 3,
+      'g' => 4,
+      'b' => 5,
+      'v' => 6,
+      _ => -1,
+    })
+
+  let mut curr = 1
+  let mut total = 0
+
+  for num in nums {
+    let rem = (num - curr) |> mod(6)
+    total += if rem != 0 { rem } else { 6 }
+    curr = num
+  }
+
+  strconv.Itoa(total)
+}
+
+/// Euclidean modulo
+fn mod(a: int, b: int) -> int {
+  ((a % b) + b) % b
+}

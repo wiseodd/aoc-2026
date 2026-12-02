@@ -1,0 +1,19 @@
+#[test]
+fn test_day2_part1_1() {
+  assert part1("roygbv") == "11"
+}
+
+#[test]
+fn test_day2_part1_2() {
+  assert part1("obbvb") == "16"
+}
+
+#[test]
+fn test_day2_part1_3() {
+  assert part1("vbgyor") == "30"
+}
+
+#[test]
+fn test_day2_part1_4() {
+  assert part1("vvvvvv") == "35"
+}
