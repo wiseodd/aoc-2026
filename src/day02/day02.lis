@@ -1,10 +1,4 @@
-import "go:fmt"
-import "go:maps"
-import "go:slices"
-import "go:strconv"
 import "go:strings"
-
-import "utils"
 
 pub fn part1(input: string) -> int {
   let nums = preprocess(input)
@@ -21,45 +15,22 @@ pub fn part1(input: string) -> int {
 }
 
 pub fn part2(input: string) -> int {
-  let mut counts = preprocess(input)
+  let counts = preprocess(input)
     |> Slice.fold(Map.new<int, int>(), |acc, x| {
       let mut acc = acc
       acc[x] += 1
       acc
     })
 
+  let order = [1, 6, 5, 4, 3, 2]
+
   let mut curr = 1
   let mut total = 0
 
-  loop {
-    if counts
-      |> maps.Values
-      |> slices.Collect
-      |> Slice.all(|x| x == 0) { break }
-
-    if counts[curr] > 0 {
-      total += counts[curr] * 6
-      counts[curr] = 0
-    }
-
-    // Find the next best position
-    let mut next = 0
-    let mut next_val = 0
-
-    for j in 0..=6 {
-      let d = dist(curr, j)
-      if d > next_val && counts[j] > 0 {
-        next_val = d
-        next = j
-      }
-    }
-
-    if next == curr || next < 1 {
-      break
-    } else {
-      total += dist(curr, next)
-      counts[next] -= if counts[next] > 0 { 1 } else { 0 }
-      curr = next
+  for num in order {
+    if counts[num] > 0 {
+      total += dist(curr, num) + (counts[num] - 1) * 6
+      curr = num
     }
   }
 
