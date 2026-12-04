@@ -1,0 +1,70 @@
+import "go:fmt"
+import "go:strings"
+
+pub fn part1(input: string) -> int {
+  let map = preprocess(input)
+  let n_rows = map.length()
+  let n_cols = map[0].length()
+
+  let mut count = 0
+
+  for i in 0..n_rows {
+    for j in 0..n_cols {
+      if map[i][j] == '#' {
+        // Grow square diagonal
+        for k in 1..n_cols {
+          // Out of bound
+          if (i + k) >= n_rows || (j + k) >= n_cols { break }
+
+          // Test square
+          if map[i][j + k] == '#' && map[i + k][j] == '#' && map[i + k][j + k] == '#' {
+            count += 1
+          }
+        }
+      }
+    }
+  }
+
+  count
+}
+
+pub fn part2(input: string) -> int {
+  let map = preprocess(input)
+  let n_rows = map.length()
+  let n_cols = map[0].length()
+
+  let mut count = 0
+
+  for i in 0..n_rows {
+    for j in 0..n_cols {
+      if map[i][j] == '#' {
+        // (k, l) is the side vector
+        // k == 0 recovers part1
+        for k in 0..n_rows {
+          for l in 1..n_cols {
+            // Out of bound
+            if i + k >= n_rows || j + l >= n_cols || i + k + l >= n_rows || j - k < 0 {
+              break
+            }
+
+            // Test square
+            let p2 = map[i + k][j + l]
+            let p3 = map[i + k + l][j + l - k]
+            let p4 = map[i + l][j - k]
+
+            if p2 == '#' && p3 == '#' && p4 == '#' { count += 1 }
+          }
+        }
+      }
+    }
+  }
+
+  count
+}
+
+fn preprocess(input: string) -> Slice<Slice<rune>> {
+  input
+    |> strings.TrimSpace
+    |> string.split("\n")
+    |> Slice.map(|line| line.runes())
+}
