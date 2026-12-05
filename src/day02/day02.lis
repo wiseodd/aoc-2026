@@ -1,5 +1,7 @@
 import "go:strings"
 
+import "utils"
+
 pub fn part1(input: string) -> int {
   let nums = preprocess(input)
 
@@ -7,7 +9,7 @@ pub fn part1(input: string) -> int {
   let mut total = 0
 
   for num in nums {
-    total += dist(curr, num)
+    total += utils.wrapping_dist(curr, num)
     curr = num
   }
 
@@ -29,7 +31,7 @@ pub fn part2(input: string) -> int {
 
   for num in order {
     if counts[num] > 0 {
-      total += dist(curr, num) + (counts[num] - 1) * 6
+      total += utils.wrapping_dist(curr, num) + (counts[num] - 1) * 6
       curr = num
     }
   }
@@ -50,15 +52,4 @@ fn preprocess(input: string) -> Slice<int> {
       'v' => 6,
       _ => -1,
     })
-}
-
-/// Euclidean modulo
-fn mod(a: int, b: int) -> int {
-  ((a % b) + b) % b
-}
-
-/// Wrapping distance, assume b >= a
-fn dist(a: int, b: int) -> int {
-  let rem = (b - a) |> mod(6)
-  if rem != 0 { rem } else { 6 }
 }

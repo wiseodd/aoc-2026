@@ -1,0 +1,76 @@
+import "go:strconv"
+import "go:strings"
+
+import "utils"
+
+pub fn part1(input: string) -> int {
+  preprocess(input) |> bfs()
+}
+
+pub fn part2(input: string) -> int {
+  preprocess(input) |> bfs2()
+}
+
+fn bfs(buttons: Slice<string>) -> int {
+  let mut visited = [0]
+  let mut queue = utils.Queue.new<(int, int)>()
+  queue.push((0, 0))
+
+  while queue.size() > 0 {
+    let (disp, depth) = queue.pop().unwrap_or((0, 0))
+    visited = visited.append(disp)
+
+    for button in buttons {
+      let new_disp = push_button(disp, button)
+
+      if depth < 3 && !visited.contains(new_disp) {
+        queue.push((new_disp, depth + 1))
+      }
+    }
+  }
+
+  utils.unique(visited) |> utils.sum
+}
+
+fn bfs2(buttons: Slice<string>) -> int {
+  let mut queue = utils.Queue.new<int>()
+  queue.push(0)
+
+  let mut visited = [0]
+
+  while queue.size() > 0 {
+    let disp = queue.pop().unwrap_or(0)
+
+    for button in buttons {
+      let new_disp = push_button(disp, button)
+
+      if utils.n_digits(new_disp) <= 4 && !visited.contains(new_disp) {
+        visited = visited.append(new_disp)
+        queue.push(new_disp)
+      }
+    }
+  }
+
+  utils.unique(visited) |> utils.sum
+}
+
+fn preprocess(input: string) -> Slice<string> {
+  input
+    |> strings.TrimSpace
+    |> string.split(" ")
+}
+
+fn push_button(disp: int, button: string) -> int {
+  match button.runes() {
+    ['[', x, ']'] => disp * 10 + utils.rtoi(x),
+    ['[', '*', x, ']'] => disp * utils.rtoi(x),
+    ['[', '/', x, ']'] => disp / utils.rtoi(x),
+    ['[', x, '-', '>', y, ']'] => strconv.Itoa(disp)
+      |> utils.str_replace(x, y)
+      |> strconv.Atoi
+      |> Result.unwrap_or(0),
+    rs if rs.length() == 5 => utils.to_octal(disp),
+    rs if rs.length() == 6 => disp / 10,
+    _ => panic(""),
+  }
+}

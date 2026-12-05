@@ -1,0 +1,13 @@
+pub fn rtoi(r: rune) -> int {
+  (r - '0') as int
+}
+
+pub fn str_replace(s: string, from: rune, to: rune) -> string {
+  let mut res = []
+
+  for r in s.runes() {
+    if r == from { res = res.append(to) } else { res = res.append(r) }
+  }
+
+  res as string
+}

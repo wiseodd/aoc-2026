@@ -1,0 +1,26 @@
+pub struct Queue<T> { values: Slice<T> }
+
+impl<T> Queue<T> {
+  pub fn new() -> Queue<T> {
+    Queue { values: Slice.new<T>() }
+  }
+
+  pub fn push(self: mut Ref<Queue<T>>, value: T) -> () {
+    self.values = self.values.append(value)
+  }
+
+  pub fn pop(self: mut Ref<Queue<T>>) -> Result<T, ()> {
+    if self.values.is_empty() { return Err(()) }
+    let val = self.values[0]
+    self.values = self.values[1..]
+    Ok(val)
+  }
+
+  pub fn size(self) -> int {
+    self.values.length()
+  }
+
+  pub fn peek(self) -> T {
+    self.values[0]
+  }
+}

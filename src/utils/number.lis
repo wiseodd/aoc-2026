@@ -1,0 +1,25 @@
+import "go:strconv"
+
+/// Euclidean modulo
+pub fn mod(a: int, b: int) -> int {
+  ((a % b) + b) % b
+}
+
+/// Wrapping distance, assume b >= a
+pub fn wrapping_dist(a: int, b: int) -> int {
+  let rem = (b - a) |> mod(6)
+  if rem != 0 { rem } else { 6 }
+}
+
+pub fn n_digits(x: int) -> int {
+  x
+    |> strconv.Itoa
+    |> string.runes
+    |> Slice.length
+}
+
+pub fn to_octal(x: int) -> int {
+  strconv.FormatInt(x as int64, 8)
+    |> strconv.Atoi
+    |> Result.unwrap_or(0)
+}

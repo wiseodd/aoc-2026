@@ -1,0 +1,27 @@
+import "go:slices"
+
+pub fn unique<T: Ordered>(lst: Slice<T>) -> Slice<T> {
+  let mut lst2 = lst.clone()
+  slices.Sort(lst2)
+  slices.Compact(lst2)
+}
+
+pub fn sum(lst: Slice<int>) -> int {
+  lst |> Slice.fold(0, |total, x| total + x)
+}
+
+pub fn prod(lst: Slice<int>) -> int {
+  lst |> Slice.fold(1, |total, x| total * x)
+}
+
+pub fn take_every<T>(lst: Slice<T>, n: int) -> Slice<T> {
+  let mut res = []
+  let mut i = 0
+
+  while i < lst.length() {
+    res = res.append(lst[i])
+    i += n
+  }
+
+  res
+}
