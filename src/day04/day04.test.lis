@@ -1,0 +1,24 @@
+#[test]
+fn test_day3_part1_1() {
+  assert part1(
+    "rgbrgbrgbr
+?rv
+o??v???y
+??bg?v??
+??b?????
+???",
+  ) ==
+  16
+}
+
+#[test]
+fn test_day3_part2_1() {
+  assert part2(
+    ".#...
+....#
+.....
+#....
+...#.",
+  ) ==
+  1
+}

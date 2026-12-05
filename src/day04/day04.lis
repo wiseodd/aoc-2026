@@ -1,0 +1,58 @@
+import "go:slices"
+import "go:strings"
+
+pub fn part1(input: string) -> int {
+  preprocess(input)
+    |> Slice.map(solve_one)
+    |> Slice.fold(0, |acc, x| acc + x)
+}
+
+pub fn part2(input: string) -> int {
+  preprocess(input)
+    |> slices.Concat(_...)
+    |> solve_one
+}
+
+fn solve_one(barcode: Slice<rune>) -> int {
+  let mut p = 1
+  while p <= barcode.length() {
+    let mut unique_lens = []
+
+    for r in 0..p {
+      unique_lens = barcode[r..]
+        |> take_every(p)
+        |> Slice.filter(|x| x != '?')
+        |> unique()
+        |> Slice.length
+        |> Slice.append(unique_lens, _)
+    }
+
+    if unique_lens.any(|l| l > 1) { p += 1 } else { break }
+  }
+  p
+}
+
+fn preprocess(input: string) -> Slice<Slice<rune>> {
+  input
+    |> strings.TrimSpace
+    |> string.split("\n")
+    |> Slice.map(|line| line.runes())
+}
+
+fn take_every<T>(lst: Slice<T>, n: int) -> Slice<T> {
+  let mut res = []
+  let mut i = 0
+
+  while i < lst.length() {
+    res = res.append(lst[i])
+    i += n
+  }
+
+  res
+}
+
+fn unique<T: Ordered>(lst: Slice<T>) -> Slice<T> {
+  let mut lst2 = lst.clone()
+  slices.Sort(lst2)
+  slices.Compact(lst2)
+}
