@@ -1,9 +1,9 @@
 #[test]
 fn test_day5_part1_1() {
-  assert part1("[9] [*9] [/2] [1->9] [oct] [bksp]") == 4268
+  assert part1("[9] [*9] [/2] [1->9] [oct] [bksp]") == "4268"
 }
 
 #[test]
 fn test_day5_part2_1() {
-  assert part2("[9] [*9] [/2] [1->9] [oct] [bksp]") == 35332647
+  assert part2("[9] [*9] [/2] [1->9] [oct] [bksp]") == "35332647"
 }

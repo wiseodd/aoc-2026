@@ -1,3 +1,4 @@
+import "go:math"
 import "go:slices"
 
 pub fn unique<T: Ordered>(lst: Slice<T>) -> Slice<T> {

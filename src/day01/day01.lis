@@ -4,12 +4,12 @@ import "go:slices"
 import "go:strconv"
 import "go:strings"
 
-pub fn part1(input: string) -> int {
-  solve(input, true)
+pub fn part1(input: string) -> string {
+  solve(input, true) |> strconv.Itoa
 }
 
-pub fn part2(input: string) -> int {
-  solve(input, false)
+pub fn part2(input: string) -> string {
+  solve(input, false) |> strconv.Itoa
 }
 
 fn solve(input: string, desc: bool) -> int {

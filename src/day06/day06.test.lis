@@ -1,5 +1,5 @@
 #[test]
-fn test_day5_part1_1() {
+fn test_day6_part1_1() {
   assert part1(
     "7-8
 6-9,8
@@ -9,10 +9,19 @@ fn test_day5_part1_1() {
 3-1
 8-3",
   ) ==
-  6
+  "6"
 }
 
 #[test]
-fn test_day5_part2_1() {
-  assert part2("[9] [*9] [/2] [1->9] [oct] [bksp]") == 35332647
+fn test_day6_part2_1() {
+  assert part1(
+    "7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3",
+  ) ==
+  "12,22"
 }

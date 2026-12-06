@@ -1,8 +1,9 @@
+import "go:strconv"
 import "go:strings"
 
 import "utils"
 
-pub fn part1(input: string) -> int {
+pub fn part1(input: string) -> string {
   let nums = preprocess(input)
 
   let mut curr = 1
@@ -13,10 +14,10 @@ pub fn part1(input: string) -> int {
     curr = num
   }
 
-  total
+  total |> strconv.Itoa
 }
 
-pub fn part2(input: string) -> int {
+pub fn part2(input: string) -> string {
   let counts = preprocess(input)
     |> Slice.fold(Map.new<int, int>(), |acc, x| {
       let mut acc = acc
@@ -36,7 +37,7 @@ pub fn part2(input: string) -> int {
     }
   }
 
-  total
+  total |> strconv.Itoa
 }
 
 fn preprocess(input: string) -> Slice<int> {

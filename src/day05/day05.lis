@@ -3,12 +3,16 @@ import "go:strings"
 
 import "utils"
 
-pub fn part1(input: string) -> int {
-  preprocess(input) |> bfs()
+pub fn part1(input: string) -> string {
+  preprocess(input)
+    |> bfs()
+    |> strconv.Itoa
 }
 
-pub fn part2(input: string) -> int {
-  preprocess(input) |> bfs2()
+pub fn part2(input: string) -> string {
+  preprocess(input)
+    |> bfs2()
+    |> strconv.Itoa
 }
 
 fn bfs(buttons: Slice<string>) -> int {

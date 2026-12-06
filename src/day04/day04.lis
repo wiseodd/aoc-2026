@@ -1,18 +1,21 @@
 import "go:slices"
+import "go:strconv"
 import "go:strings"
 
 import "utils"
 
-pub fn part1(input: string) -> int {
+pub fn part1(input: string) -> string {
   preprocess(input)
     |> Slice.map(solve_one)
     |> Slice.fold(0, |acc, x| acc + x)
+    |> strconv.Itoa
 }
 
-pub fn part2(input: string) -> int {
+pub fn part2(input: string) -> string {
   preprocess(input)
     |> slices.Concat(_...)
     |> solve_one
+    |> strconv.Itoa
 }
 
 fn solve_one(barcode: Slice<rune>) -> int {

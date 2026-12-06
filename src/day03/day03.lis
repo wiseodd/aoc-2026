@@ -1,6 +1,7 @@
+import "go:strconv"
 import "go:strings"
 
-pub fn part1(input: string) -> int {
+pub fn part1(input: string) -> string {
   let map = preprocess(input)
   let n_rows = map.length()
   let n_cols = map[0].length()
@@ -24,10 +25,10 @@ pub fn part1(input: string) -> int {
     }
   }
 
-  count
+  count |> strconv.Itoa
 }
 
-pub fn part2(input: string) -> int {
+pub fn part2(input: string) -> string {
   let map = preprocess(input)
   let n_rows = map.length()
   let n_cols = map[0].length()
@@ -58,7 +59,7 @@ pub fn part2(input: string) -> int {
     }
   }
 
-  count
+  count |> strconv.Itoa
 }
 
 fn preprocess(input: string) -> Slice<Slice<rune>> {
