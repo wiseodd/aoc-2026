@@ -1,0 +1,90 @@
+import "go:fmt"
+import "go:maps"
+import "go:slices"
+import "go:strconv"
+import "go:strings"
+
+import "utils"
+
+pub fn part1(input: string) -> int {
+  let graph = preprocess(input)
+
+  let mut corners_dists = Slice.new<Map<string, int>>()
+  for corner in find_corners(graph) {
+    corners_dists = corners_dists.append(get_dists(graph, corner))
+  }
+
+  for node in maps.Keys(graph) {
+    let ok = corners_dists
+      |> Slice.map(|dists| dists[node])
+      |> utils.all_equals
+
+    if ok { return strconv.Atoi(node).unwrap_or(0) }
+  }
+
+  panic("")
+}
+
+pub fn part2(input: string) -> int {
+  preprocess(input)
+  0
+}
+
+fn find_corners(graph: Map<string, Slice<string>>) -> Array<string, 4> {
+  let mut corners = []
+  for node in maps.Keys(graph) {
+    if graph[node].length() == 2 { corners = corners.append(node) }
+  }
+
+  Array.from<string, 4>(corners[..4]).unwrap_or(["", "", "", ""])
+}
+
+fn get_dists(
+  graph: Map<string, Slice<string>>,
+  corner: string,
+) -> Map<string, int> {
+  let mut dists = Map.new<string, int>()
+  dists[corner] = 0
+
+  let mut visited = [corner]
+  let mut queue = utils.Queue.new<string>()
+  queue.push(corner)
+
+  while queue.size() > 0 {
+    let curr = queue.pop().unwrap_or("")
+
+    for next in graph[curr] {
+      if !visited.contains(next) {
+        dists[next] = dists[curr] + 1
+        visited = visited.append(next)
+        queue.push(next)
+      }
+    }
+  }
+
+  dists
+}
+
+fn preprocess(input: string) -> Map<string, Slice<string>> {
+  let lst = input
+    |> strings.TrimSpace
+    |> string.split("\n")
+    |> Slice.map(|line| {
+      let [key, vals] = line.split("-") else {
+        panic("")
+      }
+      (key, vals.split(","))
+    })
+
+  let mut graph = Map.new<string, Slice<string>>()
+
+  for (key, vals) in lst {
+    graph[key] = slices.Concat(graph[key], vals)
+
+    for v in vals {
+      graph[v] = graph[v].append(key)
+    }
+  }
+
+  graph
+}

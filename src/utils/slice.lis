@@ -25,3 +25,7 @@ pub fn take_every<T>(lst: Slice<T>, n: int) -> Slice<T> {
 
   res
 }
+
+pub fn all_equals<T: Comparable>(lst: Slice<T>) -> bool {
+  lst.all(|x| x == lst[0])
+}
