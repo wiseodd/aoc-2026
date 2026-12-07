@@ -1,0 +1,146 @@
+import "go:cmp"
+import "go:fmt"
+import "go:maps"
+import "go:math"
+import "go:slices"
+import "go:strconv"
+import "go:strings"
+
+import "utils"
+
+pub fn part1(input: string) -> string {
+  let graph = preprocess(input)
+
+  let mut corners_dists = Slice.new<Map<string, int>>()
+  for corner in find_corners(graph) {
+    corners_dists = corners_dists.append(get_dists(graph, corner))
+  }
+
+  for node in maps.Keys(graph) {
+    let ok = corners_dists
+      |> Slice.map(|dists| dists[node])
+      |> utils.all_equals
+
+    if ok { return node }
+  }
+
+  panic("")
+}
+
+pub fn part2(input: string) -> string {
+  let graph = preprocess(input)
+  let corners = find_corners(graph)
+
+  let c1 = corners[0]
+  let d1 = get_dists(graph, c1)
+
+  let c2 = corners.to_slice()[1..3]
+    |> slices.MinFunc(|a, b| cmp.Compare(d1[a], d1[b]))
+  let d2 = get_dists(graph, c2)
+
+  let n = d1[c2]
+
+  let local1 = coord("1", n, d1, d2)
+  let local2 = coord("2", n, d1, d2)
+  let local3 = coord("3", n, d1, d2)
+  let local2026 = coord("2026", n, d1, d2)
+
+  // Remove translation in local coords for ID 2 and 3
+  let l2 = (local2.0 - local1.0, local2.1 - local1.1)
+  let l3 = (local3.0 - local1.0, local3.1 - local1.1)
+  let l2026 = (local2026.0 - local1.0, local2026.1 - local1.1)
+
+  // Remove translation in global coords for ID 2 and 3
+  let g2 = (29 - 47, 59 - 30)
+  let g3 = (56 - 47, 35 - 30)
+
+  // Check sign flips & swaps
+  for swap in [true, false] {
+    for sign_x in [1, -1] {
+      for sign_y in [1, -1] {
+        let t = (swap, sign_x, sign_y)
+        if apply(t, l2) == g2 && apply(t, l3) == g3 {
+          let l2026 = apply(t, l2026)
+          let g2026 = (l2026.0 + 47, l2026.1 + 30)
+          return f"{g2026.0},{g2026.1}"
+        }
+      }
+    }
+  }
+
+  ""
+}
+
+fn apply(t: (bool, int, int), p: (int, int)) -> (int, int) {
+  let (swap, sign_x, sign_y) = t
+  let (a, b) = if swap { (p.1, p.0) } else { (p.0, p.1) }
+  (sign_x * a, sign_y * b)
+}
+
+fn coord(
+  node: string,
+  n: int,
+  d1: Map<string, int>,
+  d2: Map<string, int>,
+) -> (int, int) {
+  ((d1[node] - d2[node] + n - 1) / 2, (d1[node] + d2[node] - n + 1) / 2)
+}
+
+fn find_corners(graph: Map<string, Slice<string>>) -> Array<string, 4> {
+  let mut corners = []
+  for node in maps.Keys(graph) {
+    if graph[node].length() == 2 { corners = corners.append(node) }
+  }
+
+  Array.from<string, 4>(corners[..4]).unwrap_or(["", "", "", ""])
+}
+
+fn get_dists(
+  graph: Map<string, Slice<string>>,
+  corner: string,
+) -> Map<string, int> {
+  let mut dists = Map.new<string, int>()
+  dists[corner] = 0
+
+  let mut visited = [corner]
+  let mut queue = utils.Queue.new<string>()
+  queue.push(corner)
+
+  while queue.size() > 0 {
+    let curr = queue.pop().unwrap_or("")
+
+    for next in graph[curr] {
+      if !visited.contains(next) {
+        dists[next] = dists[curr] + 1
+        visited = visited.append(next)
+        queue.push(next)
+      }
+    }
+  }
+
+  dists
+}
+
+fn preprocess(input: string) -> Map<string, Slice<string>> {
+  let lst = input
+    |> strings.TrimSpace
+    |> string.split("\n")
+    |> Slice.map(|line| {
+      let [key, vals] = line.split("-") else {
+        panic("")
+      }
+      (key, vals.split(","))
+    })
+
+  let mut graph = Map.new<string, Slice<string>>()
+
+  for (key, vals) in lst {
+    graph[key] = slices.Concat(graph[key], vals)
+
+    for v in vals {
+      graph[v] = graph[v].append(key)
+    }
+  }
+
+  graph
+}
