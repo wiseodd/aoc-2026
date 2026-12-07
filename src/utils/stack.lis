@@ -1,0 +1,26 @@
+pub struct Stack<T> { values: Slice<T> }
+
+impl<T> Stack<T> {
+  pub fn new() -> Stack<T> {
+    Stack { values: Slice.new<T>() }
+  }
+
+  pub fn push(self: mut Ref<Stack<T>>, value: T) -> () {
+    self.values = self.values.append(value)
+  }
+
+  pub fn pop(self: mut Ref<Stack<T>>) -> T {
+    if self.values.is_empty() { panic("") }
+    let val = self.values[self.values.length() - 1]
+    self.values = self.values[..(self.values.length() - 1)]
+    val
+  }
+
+  pub fn size(self) -> int {
+    self.values.length()
+  }
+
+  pub fn peek(self) -> T {
+    self.values[self.values.length() - 1]
+  }
+}
