@@ -1,0 +1,88 @@
+import "go:cmp"
+import "go:fmt"
+import "go:maps"
+import "go:math"
+import "go:slices"
+import "go:strconv"
+import "go:strings"
+
+import "utils"
+
+#[display]
+enum NodeData {
+  At(int, int),
+  From(int, int, string),
+  Between(string, string),
+}
+
+pub fn part1(input: string) -> string {
+  let dag = preprocess(input)
+  let (x, y) = dfs(dag, "SHOVEL", Map.new<string, (int, int)>())
+  f"{x},{y}"
+}
+
+pub fn part2(_: string) -> string {
+  "Use the NumPy script!"
+}
+
+fn dfs(
+  dag: Map<string, NodeData>,
+  node: string,
+  memo: mut Map<string, (int, int)>,
+) -> (int, int) {
+  if let Some(loc) = memo.get(node) { return loc }
+
+  match dag.get(node) {
+    Some(NodeData.At(x, y)) => (x, y),
+    Some(NodeData.From(dx, dy, other)) => {
+      let (x, y) = dfs(dag, other, memo)
+      let new_loc = (x + dx, y + dy)
+      memo[node] = new_loc
+      new_loc
+    },
+    Some(NodeData.Between(other1, other2)) => {
+      let (x1, y1) = dfs(dag, other1, memo)
+      let (x2, y2) = dfs(dag, other2, memo)
+      let loc = ((x1 + x2) / 2, (y1 + y2) / 2)
+      memo[node] = loc
+      loc
+    },
+    _ => panic(f"Missing node {node}"),
+  }
+}
+
+fn preprocess(input: string) -> Map<string, NodeData> {
+  input
+    |> strings.TrimSpace
+    |> string.split("\n")
+    |> Slice.map(preprocess_line)
+    |> Map.from<string, NodeData>()
+}
+
+fn preprocess_line(line: string) -> (string, NodeData) {
+  match line.split(" ") {
+    [node, "is", "at", p] => {
+      let (x, y, _) = strings.Cut(p, ",")
+      (
+        node,
+        NodeData.At(strconv.Atoi(x).unwrap_or(0), strconv.Atoi(y).unwrap_or(0)),
+      )
+    },
+    [node, "is", d, "from", other] => {
+      let (x, y, _) = strings.Cut(d, ",")
+      (
+        node,
+        NodeData.From(
+          strconv.Atoi(x).unwrap_or(0),
+          strconv.Atoi(y).unwrap_or(0),
+          other,
+        ),
+      )
+    },
+    [node, "is", "between", other1, "and", other2] => (
+      node,
+      NodeData.Between(other1, other2),
+    ),
+    _ => panic(""),
+  }
+}
