@@ -8,81 +8,52 @@ import "go:strings"
 
 import "utils"
 
-#[display]
-enum NodeData {
-  At(int, int),
-  From(int, int, string),
-  Between(string, string),
-}
-
 pub fn part1(input: string) -> string {
-  let dag = preprocess(input)
-  let (x, y) = dfs(dag, "SHOVEL", Map.new<string, (int, int)>())
-  f"{x},{y}"
-}
+  let (seed, start, len) = preprocess(input)
 
-pub fn part2(_: string) -> string {
-  "Use the NumPy script!"
-}
+  let mut pass = seed
+  let mut n = 0
 
-fn dfs(
-  dag: Map<string, NodeData>,
-  node: string,
-  memo: mut Map<string, (int, int)>,
-) -> (int, int) {
-  if let Some(loc) = memo.get(node) { return loc }
-
-  match dag.get(node) {
-    Some(NodeData.At(x, y)) => (x, y),
-    Some(NodeData.From(dx, dy, other)) => {
-      let (x, y) = dfs(dag, other, memo)
-      let new_loc = (x + dx, y + dy)
-      memo[node] = new_loc
-      new_loc
-    },
-    Some(NodeData.Between(other1, other2)) => {
-      let (x1, y1) = dfs(dag, other1, memo)
-      let (x2, y2) = dfs(dag, other2, memo)
-      let loc = ((x1 + x2) / 2, (y1 + y2) / 2)
-      memo[node] = loc
-      loc
-    },
-    _ => panic(f"Missing node {node}"),
+  while pass.length() < start + len {
+    pass += pass.substring(n..(2 * n + 1)) |> utils.strrev
+    n += 1
   }
+
+  pass.substring((start - 1)..(start + len - 1))
 }
 
-fn preprocess(input: string) -> Map<string, NodeData> {
-  input
+pub fn part2(input: string) -> string {
+  let (seed, start, len) = preprocess(input)
+  let true_start = start - 1 + 100000000000000
+  let mut res: Slice<rune> = []
+
+  for idx in true_start..(true_start + len) {
+    let mut p = idx
+
+    while p >= seed.length() {
+      let q = (p - seed.length()) as float64
+      let n = ((-1.0 + math.Sqrt(1.0 + 8.0 * q)) / 2.0) as int
+      let l = seed.length() + n * (n + 1) / 2
+      let k = p - l
+      p = 2 * n - k
+    }
+
+    res = res.append(seed.rune_at(p))
+  }
+
+  res as string
+}
+
+fn preprocess(input: string) -> (string, int, int) {
+  let res = input
     |> strings.TrimSpace
     |> string.split("\n")
-    |> Slice.map(preprocess_line)
-    |> Map.from<string, NodeData>()
-}
+    |> Slice.map(|line| match line.split(" ") {
+      ["Seed:", seed] => seed,
+      ["Password", "start:", start] => start,
+      ["Password", "length:", len] => len,
+      _ => panic(""),
+    })
 
-fn preprocess_line(line: string) -> (string, NodeData) {
-  match line.split(" ") {
-    [node, "is", "at", p] => {
-      let (x, y, _) = strings.Cut(p, ",")
-      (
-        node,
-        NodeData.At(strconv.Atoi(x).unwrap_or(0), strconv.Atoi(y).unwrap_or(0)),
-      )
-    },
-    [node, "is", d, "from", other] => {
-      let (x, y, _) = strings.Cut(d, ",")
-      (
-        node,
-        NodeData.From(
-          strconv.Atoi(x).unwrap_or(0),
-          strconv.Atoi(y).unwrap_or(0),
-          other,
-        ),
-      )
-    },
-    [node, "is", "between", other1, "and", other2] => (
-      node,
-      NodeData.Between(other1, other2),
-    ),
-    _ => panic(""),
-  }
+  (res[0], strconv.Atoi(res[1]).unwrap_or(0), strconv.Atoi(res[2]).unwrap_or(0))
 }
