@@ -1,0 +1,41 @@
+import "go:maps"
+import "go:slices"
+
+#[equality]
+pub struct Set<T: Comparable> { values: mut Map<T, ()> }
+
+impl<T> Set<T> {
+  pub fn new() -> Set<T> {
+    Set { values: Map.new<T, ()>() }
+  }
+
+  pub fn from(vals: Slice<T>) -> Set<T> {
+    let mut values = Map.new<T, ()>()
+    for v in vals {
+      values[v] = ()
+    }
+    Set { values }
+  }
+
+  pub fn add(self: mut Ref<Set<T>>, value: T) -> () {
+    self.values[value] = ()
+  }
+
+  pub fn remove(self: mut Ref<Set<T>>, value: T) -> () {
+    self.values.delete(value)
+  }
+
+  pub fn size(self) -> int {
+    self.values.length()
+  }
+
+  pub fn contains(self, value: T) -> bool {
+    self.values.get(value).is_some()
+  }
+
+  pub fn to_slice(self) -> mut Slice<T> {
+    self.values
+      |> maps.Keys
+      |> slices.Collect
+  }
+}

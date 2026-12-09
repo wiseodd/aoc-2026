@@ -1,0 +1,36 @@
+#[test]
+fn test_day9_part1_1() {
+  assert part1(
+    "F-7
+|#|
+L-J",
+  ) ==
+  "50104"
+}
+
+#[test]
+fn test_day9_part1_2() {
+  assert part1(
+    "..........
+.|.F..|...
+..|....-..
+...L.F-..J
+L...#...-.
+.....-...|
+..7#L..|..
+|.........
+..||..-.-.
+..........",
+  ) ==
+  "1853455"
+}
+
+#[test]
+fn test_day9_part2_1() {
+  assert part2(
+    "Seed: abcde
+Password start: 60
+Password length: 8",
+  ) ==
+  "edebcaac"
+}

@@ -1,0 +1,103 @@
+import "go:cmp"
+import "go:fmt"
+import "go:maps"
+import "go:math"
+import "go:slices"
+import "go:strconv"
+import "go:strings"
+
+import "utils"
+
+pub fn part1(input: string) -> string {
+  let mut graph = preprocess(input)
+
+  let conns = Map.from([
+    // [up, down, left, right]
+    ('|', [true, true, false, false]),
+    ('-', [false, false, true, true]),
+    ('F', [false, true, false, true]),
+    ('7', [false, true, true, false]),
+    ('L', [true, false, false, true]),
+    ('J', [true, false, true, false]),
+  ])
+
+  let sides = [
+    // (drow, dcol, my perspective, neighbor's perspective)
+    (-1, 0, 0, 1),
+    (1, 0, 1, 0),
+    (0, -1, 2, 3),
+    (0, 1, 3, 2),
+  ]
+
+  loop {
+    let orig = graph.clone()
+
+    for ((row, col), vals) in graph {
+      let mut vals = vals
+
+      for (drow, dcol, my_persp, their_pers) in sides {
+        let neighb_coord = (row + drow, col + dcol)
+        let neighb_vals = graph
+          .get(neighb_coord)
+          .unwrap_or_else(|| utils.Set.new<rune>())
+
+        if neighb_vals.size() > 0 {
+          vals = vals.to_slice()
+            |> Slice.filter(|s| {
+              neighb_vals.to_slice()
+                // Neighbor has possible values that are compatible with mine
+                |> Slice.any(|n| conns[s][my_persp] == conns[n][their_pers])
+            })
+            |> utils.Set.from
+        } else {
+          // No neighbor --- don't point that way
+          vals = vals.to_slice()
+            |> Slice.filter(|s| !conns[s][my_persp])
+            |> utils.Set.from
+        }
+      }
+
+      graph[(row, col)] = vals
+    }
+
+    if graph.equals(orig) { break }
+  }
+
+  let costs = Map.from([
+    ('|', 2),
+    ('-', 3),
+    ('F', 5),
+    ('7', 7),
+    ('L', 11),
+    ('J', 13),
+  ])
+
+  let mut cost = 0
+  for ((row, col), val) in graph {
+    if val.size() != 1 { continue }
+    cost += costs[val.to_slice()[0]] * (1 + row + 1000 * col)
+  }
+
+  strconv.Itoa(cost)
+}
+
+pub fn part2(input: string) -> string {
+  ""
+}
+
+fn preprocess(input: string) -> mut Map<(int, int), utils.Set<rune>> {
+  let mut graph = Map.new<(int, int), utils.Set<rune>>()
+
+  for (row, line) in strings.TrimSpace(input).split("\n").enumerate() {
+    for (col, c) in line.runes().enumerate() {
+      graph[(row, col)] = match c {
+        '#' => utils.Set.new<rune>(),
+        'F' | 'L' | 'J' | '7' | '|' | '-' => utils.Set.from<rune>([c]),
+        '.' => utils.Set.from<rune>(['F', 'L', 'J', '7', '|', '-']),
+        _ => panic(""),
+      }
+    }
+  }
+
+  graph
+}
