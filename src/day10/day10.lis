@@ -20,11 +20,16 @@ pub fn part1(input: string) -> string {
 }
 
 pub fn part2(input: string) -> string {
-  ""
+  preprocess(input)
+    |> Slice.map(|graph| {
+      find_robots(graph) |> astar_joint(graph, _)
+    })
+    |> utils.prod
+    |> strconv.Itoa
 }
 
 fn dijkstra(graph: Map<(int, int), rune>, start: (int, int)) -> int {
-  let mut open = utils.MinHeap.new()
+  let mut open = utils.MinHeap.new<(int, int)>()
   open.push(start, 0)
 
   let mut g = Map.new<(int, int), int>()
@@ -51,6 +56,98 @@ fn dijkstra(graph: Map<(int, int), rune>, start: (int, int)) -> int {
   }
 
   panic("")
+}
+
+fn astar_joint(graph: Map<(int, int), rune>, starts: Slice<(int, int)>) -> int {
+  // Distance to shelter
+  let dist = bfs(graph)
+
+  let mut g = Map.new<string, int>()
+  g[starts |> state2string] = 0
+
+  let mut f = Map.new<string, int>()
+  f[starts |> state2string] = h(starts, dist)
+
+  let mut open = utils.MinHeap.new<string>()
+  open.push(starts |> state2string, f[starts |> state2string])
+
+  while !open.is_empty() {
+    let (curr, f_curr) = open.pop()
+    let curr_states = string2state(curr)
+
+    if curr_states |> Slice.all(|cs| graph[cs] == 'S') { return g[curr] }
+    if f_curr > f[curr] { continue }
+
+    for (drow, dcol) in [(-1, 0), (1, 0), (0, -1), (0, 1)] {
+      let next_states = curr_states
+        |> Slice.map(|cs| {
+          let ns = (cs.0 + drow, cs.1 + dcol)
+          if graph[ns] == '#' { cs } else { ns }
+        })
+      let next = next_states |> state2string
+
+      let next_cost = g[curr] + 1
+
+      if g.get(next).is_none() || next_cost < g[next] {
+        g[next] = next_cost
+        f[next] = next_cost + h(next_states, dist)
+        open.push(next, f[next])
+      }
+    }
+  }
+
+  panic("")
+}
+
+fn h(state: Slice<(int, int)>, dist: Map<(int, int), int>) -> int {
+  state
+    |> Slice.map(|s| dist[s])
+    |> slices.Max
+}
+
+fn bfs(graph: Map<(int, int), rune>) -> Map<(int, int), int> {
+  let mut dist = Map.new<(int, int), int>()
+  let mut queue = utils.Queue.new<(int, int)>()
+
+  for (loc, c) in graph {
+    if c == 'S' {
+      queue.push(loc)
+      dist[loc] = 0
+    }
+  }
+
+  while queue.size() > 0 {
+    let (row, col) = queue.pop().unwrap_or((0, 0))
+
+    for (drow, dcol) in [(-1, 0), (1, 0), (0, -1), (0, 1)] {
+      let next = (row + drow, col + dcol)
+
+      if graph[next] == '#' { continue }
+
+      if dist.get(next).is_none() {
+        dist[next] = dist[(row, col)] + 1
+        queue.push(next)
+      }
+    }
+  }
+
+  dist
+}
+
+/// [(x1, y1), (x2, y2)] --> "x1,y1 x2,y2"
+fn state2string(state: Slice<(int, int)>) -> string {
+  state
+    |> Slice.map(|loc| f"{loc.0},{loc.1}")
+    |> strings.Join(" ")
+}
+
+fn string2state(str: string) -> Slice<(int, int)> {
+  str
+    |> string.split(" ")
+    |> Slice.map(|s| match s.split(",") {
+      [s1, s2] => (utils.atoi(s1), utils.atoi(s2)),
+      _ => panic(""),
+    })
 }
 
 fn find_robots(graph: Map<(int, int), rune>) -> Slice<(int, int)> {

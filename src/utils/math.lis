@@ -1,0 +1,7 @@
+pub fn l1_dist(p1: (int, int), p2: (int, int)) -> int {
+  int_abs(p1.0 - p2.0) + int_abs(p1.1 - p2.1)
+}
+
+pub fn int_abs(x: int) -> int {
+  if x >= 0 { x } else { -x }
+}

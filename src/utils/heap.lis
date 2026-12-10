@@ -1,21 +1,21 @@
-pub struct Node { key: (int, int), cost: int }
+pub struct Node<T> { key: T, cost: int }
 
-pub struct MinHeap { items: mut Slice<Node> }
+pub struct MinHeap<T> { items: mut Slice<Node<T>> }
 
-impl MinHeap {
-  pub fn new() -> mut MinHeap {
-    MinHeap { items: Slice.new<Node>() }
+impl<T> MinHeap<T> {
+  pub fn new() -> mut MinHeap<T> {
+    MinHeap { items: Slice.new<Node<T>>() }
   }
 
-  pub fn size(self: Ref<MinHeap>) -> int {
+  pub fn size(self: Ref<MinHeap<T>>) -> int {
     self.items.length()
   }
 
-  pub fn is_empty(self: Ref<MinHeap>) -> bool {
+  pub fn is_empty(self: Ref<MinHeap<T>>) -> bool {
     self.size() == 0
   }
 
-  pub fn push(self: mut Ref<MinHeap>, key: (int, int), cost: int) {
+  pub fn push(self: mut Ref<MinHeap<T>>, key: T, cost: int) {
     self.items = self.items.append(Node { key, cost })
 
     // Heapify
@@ -30,11 +30,11 @@ impl MinHeap {
     }
   }
 
-  pub fn peek(self: Ref<MinHeap>) -> ((int, int), int) {
+  pub fn peek(self: Ref<MinHeap<T>>) -> (T, int) {
     (self.items[0].key, self.items[0].cost)
   }
 
-  pub fn pop(self: mut Ref<MinHeap>) -> ((int, int), int) {
+  pub fn pop(self: mut Ref<MinHeap<T>>) -> (T, int) {
     let mut idx = 0
     let mut n = self.items.length()
 

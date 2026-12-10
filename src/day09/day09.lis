@@ -81,7 +81,7 @@ pub fn part1(input: string) -> string {
   strconv.Itoa(cost)
 }
 
-pub fn part2(input: string) -> string {
+pub fn part2(_: string) -> string {
   ""
 }
 

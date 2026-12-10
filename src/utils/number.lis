@@ -23,3 +23,7 @@ pub fn to_octal(x: int) -> int {
     |> strconv.Atoi
     |> Result.unwrap_or(0)
 }
+
+pub fn atoi(s: string) -> int {
+  if let Ok(x) = strconv.Atoi(s) { x } else { panic("") }
+}
