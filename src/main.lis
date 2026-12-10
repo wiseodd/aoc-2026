@@ -10,6 +10,7 @@ import "day06"
 import "day07"
 import "day08"
 import "day09"
+import "day10"
 import "utils"
 
 fn main() {
@@ -36,6 +37,8 @@ fn main() {
     ("8", "2") => Some(day08.part2),
     ("9", "1") => Some(day09.part1),
     ("9", "2") => Some(day09.part2),
+    ("10", "1") => Some(day10.part1),
+    ("10", "2") => Some(day10.part2),
     _ => None,
   }
 

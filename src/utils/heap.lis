@@ -1,0 +1,68 @@
+pub struct Node { key: (int, int), cost: int }
+
+pub struct MinHeap { items: mut Slice<Node> }
+
+impl MinHeap {
+  pub fn new() -> mut MinHeap {
+    MinHeap { items: Slice.new<Node>() }
+  }
+
+  pub fn size(self: Ref<MinHeap>) -> int {
+    self.items.length()
+  }
+
+  pub fn is_empty(self: Ref<MinHeap>) -> bool {
+    self.size() == 0
+  }
+
+  pub fn push(self: mut Ref<MinHeap>, key: (int, int), cost: int) {
+    self.items = self.items.append(Node { key, cost })
+
+    // Heapify
+    let mut idx = self.items.length() - 1
+
+    while idx > 0 && self.items[(idx - 1) / 2].cost > self.items[idx].cost {
+      let temp = self.items[idx]
+      self.items[idx] = self.items[(idx - 1) / 2]
+      self.items[(idx - 1) / 2] = temp
+
+      idx = (idx - 1) / 2
+    }
+  }
+
+  pub fn peek(self: Ref<MinHeap>) -> ((int, int), int) {
+    (self.items[0].key, self.items[0].cost)
+  }
+
+  pub fn pop(self: mut Ref<MinHeap>) -> ((int, int), int) {
+    let mut idx = 0
+    let mut n = self.items.length()
+
+    let ret = self.items[idx]
+    self.items[idx] = self.items[n - 1]
+    self.items = self.items[..n - 1]
+    n -= 1
+
+    loop {
+      let left = 2 * idx + 1
+      let right = 2 * idx + 2
+      let mut min = idx
+
+      if left < n && self.items[left].cost < self.items[min].cost { min = left }
+
+      if right < n && self.items[right].cost < self.items[min].cost {
+        min = right
+      }
+
+      if min == idx { break }
+
+      let temp = self.items[idx]
+      self.items[idx] = self.items[min]
+      self.items[min] = temp
+
+      idx = min
+    }
+
+    (ret.key, ret.cost)
+  }
+}

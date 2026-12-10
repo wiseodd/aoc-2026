@@ -1,0 +1,83 @@
+import "go:cmp"
+import "go:fmt"
+import "go:maps"
+import "go:math"
+import "go:slices"
+import "go:strconv"
+import "go:strings"
+
+import "utils"
+
+pub fn part1(input: string) -> string {
+  preprocess(input)
+    |> Slice.map(|graph| {
+      find_robots(graph)
+        |> Slice.map(|start| dijkstra(graph, start))
+        |> utils.sum
+    })
+    |> utils.prod
+    |> strconv.Itoa
+}
+
+pub fn part2(input: string) -> string {
+  ""
+}
+
+fn dijkstra(graph: Map<(int, int), rune>, start: (int, int)) -> int {
+  let mut open = utils.MinHeap.new()
+  open.push(start, 0)
+
+  let mut g = Map.new<(int, int), int>()
+  g[start] = 0
+
+  while !open.is_empty() {
+    let (curr, f) = open.pop()
+
+    if graph[curr] == 'S' { return g[curr] }
+    if f > g[curr] { continue }
+
+    for (drow, dcol) in [(-1, 0), (1, 0), (0, -1), (0, 1)] {
+      let next = (curr.0 + drow, curr.1 + dcol)
+
+      if graph[next] == '#' { continue }
+
+      let next_cost = g[curr] + 1
+
+      if g.get(next).is_none() || next_cost < g[next] {
+        g[next] = next_cost
+        open.push(next, next_cost)
+      }
+    }
+  }
+
+  panic("")
+}
+
+fn find_robots(graph: Map<(int, int), rune>) -> Slice<(int, int)> {
+  let mut robots: Slice<(int, int)> = []
+
+  for (loc, c) in graph {
+    if c == '@' { robots = robots.append(loc) }
+  }
+
+  robots
+}
+
+fn preprocess(input: string) -> mut Slice<Map<(int, int), rune>> {
+  input
+    |> strings.TrimSpace
+    |> string.split("\n\n")
+    |> Slice.map(preprocess_one)
+}
+
+fn preprocess_one(input: string) -> mut Map<(int, int), rune> {
+  let mut graph = Map.new<(int, int), rune>()
+
+  for (row, line) in strings.TrimSpace(input).split("\n").enumerate() {
+    for (col, c) in line.runes().enumerate() {
+      graph[(row, col)] = c
+    }
+  }
+
+  graph
+}
