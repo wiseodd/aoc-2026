@@ -1,0 +1,148 @@
+import "go:cmp"
+import "go:fmt"
+import "go:maps"
+import "go:math"
+import "go:slices"
+import "go:strconv"
+import "go:strings"
+
+import "utils"
+
+pub fn part1(input: string) -> string {
+  input
+    |> preprocess
+    |> Slice.fold(2026, |acc: int, line| match line.split(" ") {
+      ["acc", "=", "acc", "+", x] => acc + utils.atoi(x),
+      ["acc", "=", "acc", "+", x, "if", "acc", ">", y] => {
+        if acc > utils.atoi(y) { acc + utils.atoi(x) } else { acc }
+      },
+      ["acc", "=", "acc", "+", x, "if", "acc", "<", y] => {
+        if acc < utils.atoi(y) { acc + utils.atoi(x) } else { acc }
+      },
+      ["acc", "=", x, "-", "acc"] => utils.atoi(x) - acc,
+      ["acc", "=", x, "-", "acc", "if", "acc", ">", y] => {
+        if acc > utils.atoi(y) { utils.atoi(x) - acc } else { acc }
+      },
+      ["acc", "=", x, "-", "acc", "if", "acc", "<", y] => {
+        if acc < utils.atoi(y) { utils.atoi(x) - acc } else { acc }
+      },
+      _ => panic(""),
+    })
+    |> strconv.Itoa
+}
+
+pub fn part2(input: string) -> string {
+  input
+    |> preprocess
+    |> utils.reverse
+    |> Slice.fold(
+      utils.Set.from([(2026, 2026)]),
+      |acc: utils.Set<(int, int)>, line| {
+        match line.split(" ") {
+          ["acc", "=", "acc", "+", x] => {
+            acc.to_slice()
+              |> Slice.map(|(a, b)| (a - utils.atoi(x), b - utils.atoi(x)))
+              |> merge
+              |> utils.Set.from
+          },
+          ["acc", "=", "acc", "+", x, "if", "acc", ">", y] => {
+            let x = utils.atoi(x)
+            let y = utils.atoi(y)
+
+            acc.to_slice()
+              |> Slice.map(|(a, b)| {
+                let ok = (max(a - x, y + 1), b - x)
+                let not_ok = (a, min(b, y))
+                [ok, not_ok]
+              })
+              |> slices.Concat(_...)
+              |> Slice.filter(|(a, b)| a <= b)
+              |> merge
+              |> utils.Set.from
+          },
+          ["acc", "=", "acc", "+", x, "if", "acc", "<", y] => {
+            let x = utils.atoi(x)
+            let y = utils.atoi(y)
+
+            acc.to_slice()
+              |> Slice.map(|(a, b)| {
+                let ok = (a - x, min(b - x, y - 1))
+                let not_ok = (max(a, y), b)
+                [ok, not_ok]
+              })
+              |> slices.Concat(_...)
+              |> Slice.filter(|(a, b)| a <= b)
+              |> merge
+              |> utils.Set.from
+          },
+          ["acc", "=", x, "-", "acc"] => {
+            acc.to_slice()
+              |> Slice.map(|(a, b)| (utils.atoi(x) - b, utils.atoi(x) - a))
+              |> merge
+              |> utils.Set.from
+          },
+          ["acc", "=", x, "-", "acc", "if", "acc", ">", y] => {
+            let x = utils.atoi(x)
+            let y = utils.atoi(y)
+
+            acc.to_slice()
+              |> Slice.map(|(a, b)| {
+                let ok = (max(x - b, y + 1), x - a)
+                let not_ok = (a, min(b, y))
+                [ok, not_ok]
+              })
+              |> slices.Concat(_...)
+              |> Slice.filter(|(a, b)| a <= b)
+              |> merge
+              |> utils.Set.from
+          },
+          ["acc", "=", x, "-", "acc", "if", "acc", "<", y] => {
+            let x = utils.atoi(x)
+            let y = utils.atoi(y)
+
+            acc.to_slice()
+              |> Slice.map(|(a, b)| {
+                let ok = (x - b, min(x - a, y - 1))
+                let not_ok = (max(a, y), b)
+                [ok, not_ok]
+              })
+              |> slices.Concat(_...)
+              |> Slice.filter(|(a, b)| a <= b)
+              |> merge
+              |> utils.Set.from
+          },
+          _ => panic(""),
+        }
+      },
+    )
+    |> utils.Set.to_slice
+    |> Slice.fold(0, |sum, (a, b)| sum + b - a + 1)
+    |> strconv.Itoa
+}
+
+fn merge(intervals: Slice<(int, int)>) -> Slice<(int, int)> {
+  let mut ints = intervals.clone()
+  slices.SortFunc(ints, |(a1, _), (a2, _)| {
+    cmp.Compare(a1, a2)
+  })
+
+  let mut merged = []
+
+  for (a, b) in ints {
+    let last = merged.length() - 1
+
+    if merged.is_empty() || a > merged[last].1 + 1 {
+      merged = merged.append((a, b))
+    } else {
+      merged[last] = (merged[last].0, b)
+    }
+  }
+
+  merged
+}
+
+fn preprocess(input: string) -> Slice<string> {
+  input
+    |> strings.TrimSpace
+    |> string.split("\n")
+}

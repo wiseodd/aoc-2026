@@ -30,3 +30,9 @@ pub fn take_every<T>(lst: Slice<T>, n: int) -> Slice<T> {
 pub fn all_equals<T: Comparable>(lst: Slice<T>) -> bool {
   lst.all(|x| x == lst[0])
 }
+
+pub fn reverse<T>(lst: Slice<T>) -> Slice<T> {
+  let mut rev = lst.clone()
+  slices.Reverse(rev)
+  rev
+}
